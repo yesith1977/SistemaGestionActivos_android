@@ -1,0 +1,20 @@
+package com.susoftware.activos.models;
+
+public class Activo {
+
+    private int idact;
+    private String rpm;
+    private String marca;
+
+    public int getIdact() {
+        return idact;
+    }
+
+    public String getRpm() {
+        return rpm;
+    }
+
+    public String getMarca() {
+        return marca;
+    }
+}
