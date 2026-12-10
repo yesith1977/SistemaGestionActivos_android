@@ -5,13 +5,15 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import java.util.ArrayList;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.susoftware.activos.DetalleActivoActivity;
 import com.susoftware.activos.models.Activo;
+import com.susoftware.activos.models.ActivoOrdering;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ActivoAdapter
@@ -21,8 +23,8 @@ public class ActivoAdapter
     private List<Activo> listaCompleta;
 
     public ActivoAdapter(List<Activo> listaActivos) {
-        this.listaActivos = listaActivos;
-        this.listaCompleta = new ArrayList<>(listaActivos);
+        this.listaCompleta = ActivoOrdering.newestFirst(listaActivos);
+        this.listaActivos = new ArrayList<>(listaCompleta);
     }
     @NonNull
     @Override
@@ -32,7 +34,7 @@ public class ActivoAdapter
 
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(
-                        android.R.layout.simple_list_item_2,
+                        com.susoftware.activos.R.layout.item_activo,
                         parent,
                         false
                 );
@@ -47,8 +49,13 @@ public class ActivoAdapter
 
         Activo activo = listaActivos.get(position);
 
-        holder.text1.setText(activo.getMarca());
-        holder.text2.setText(activo.getRpm());
+        holder.textMarca.setText(activo.getMarca() == null ? "" : activo.getMarca());
+        holder.textCodigo.setText(
+                holder.itemView.getContext().getString(
+                        com.susoftware.activos.R.string.assets_code_format,
+                        activo.getRpm() == null ? "" : activo.getRpm()
+                )
+        );
 
         holder.itemView.setOnClickListener(v -> {
 
@@ -96,21 +103,18 @@ public class ActivoAdapter
     public static class ViewHolder
             extends RecyclerView.ViewHolder {
 
-        TextView text1;
-        TextView text2;
+        TextView textMarca;
+        TextView textCodigo;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
 
-            text1 =
-                    itemView.findViewById(
-                            android.R.id.text1
-                    );
-
-            text2 =
-                    itemView.findViewById(
-                            android.R.id.text2
-                    );
+            textMarca = itemView.findViewById(
+                    com.susoftware.activos.R.id.txtActivoMarca
+            );
+            textCodigo = itemView.findViewById(
+                    com.susoftware.activos.R.id.txtActivoCodigo
+            );
         }
     }
 

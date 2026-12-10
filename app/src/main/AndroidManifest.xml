@@ -25,6 +25,10 @@
             android:parentActivityName=".ActivosActivity" />
 
         <activity
+            android:name=".MovimientoActivity"
+            android:parentActivityName=".DashboardActivity" />
+
+        <activity
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">

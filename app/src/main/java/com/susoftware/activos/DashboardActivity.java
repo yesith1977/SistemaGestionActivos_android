@@ -1,5 +1,5 @@
 package com.susoftware.activos;
-import android.widget.Toast;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class DashboardActivity extends AppCompatActivity {
 
     Button btnActivos;
+    Button btnMovimiento;
     Button btnCerrarSesion;
     TextView txtUsuario;
 
@@ -19,9 +20,11 @@ public class DashboardActivity extends AppCompatActivity {
 
         txtUsuario = findViewById(R.id.txtUsuario);
         btnActivos = findViewById(R.id.btnActivos);
+        btnMovimiento = findViewById(R.id.btnMovimiento);
         btnCerrarSesion = findViewById(R.id.btnCerrarSesion);
 
         if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(false);
             getSupportActionBar().setTitle("Panel Principal");
         }
 
@@ -45,6 +48,13 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        btnMovimiento.setOnClickListener(v -> {
+            startActivity(new Intent(
+                    DashboardActivity.this,
+                    MovimientoActivity.class
+            ));
+        });
+
         btnCerrarSesion.setOnClickListener(v -> {
 
             getSharedPreferences(
@@ -62,4 +72,5 @@ public class DashboardActivity extends AppCompatActivity {
             finish();
         });
     }
+
 }

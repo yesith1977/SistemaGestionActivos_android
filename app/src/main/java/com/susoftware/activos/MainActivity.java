@@ -3,6 +3,7 @@ package com.susoftware.activos;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -22,27 +23,54 @@ public class MainActivity extends AppCompatActivity {
     private EditText txtEmail;
     private EditText txtPassword;
     private Button btnLogin;
+    private CheckBox checkRemember;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().hide();
+        }
+
         txtEmail = findViewById(R.id.txtEmail);
         txtPassword = findViewById(R.id.txtPassword);
         btnLogin = findViewById(R.id.btnLogin);
+        checkRemember = findViewById(R.id.checkRemember);
+
+        android.content.SharedPreferences preferences =
+                getSharedPreferences("MOV", MODE_PRIVATE);
+        boolean rememberEmail = preferences.getBoolean("remember_email", false);
+        checkRemember.setChecked(rememberEmail);
+        if (rememberEmail) {
+            txtEmail.setText(preferences.getString("remembered_email", ""));
+        }
+
+        findViewById(R.id.txtForgotPassword).setOnClickListener(v ->
+                Toast.makeText(
+                        this,
+                        R.string.login_forgot_help,
+                        Toast.LENGTH_LONG
+                ).show()
+        );
 
         btnLogin.setOnClickListener(v -> login());
-
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle("Login");
-        }
     }
 
     private void login() {
 
         String email = txtEmail.getText().toString().trim();
         String password = txtPassword.getText().toString().trim();
+
+        if (email.isEmpty() || password.isEmpty()) {
+            Toast.makeText(
+                    this,
+                    getString(R.string.login_empty_fields),
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
 
         LoginRequest request =
                 new LoginRequest(email, password);
@@ -69,13 +97,23 @@ public class MainActivity extends AppCompatActivity {
                                     Toast.LENGTH_SHORT
                             ).show();
 
-                            getSharedPreferences("MOV", MODE_PRIVATE)
-                                    .edit()
-                                    .putString("nombre",
-                                            response.body().getNombre())
-                                    .putString("email",
-                                            response.body().getEmail())
-                                    .apply();
+                            android.content.SharedPreferences.Editor preferences =
+                                    getSharedPreferences("MOV", MODE_PRIVATE).edit()
+                                            .putString("nombre", response.body().getNombre())
+                                            .putString("email", response.body().getEmail())
+                                            .putBoolean("remember_email", checkRemember.isChecked());
+                            String token = response.body().getToken();
+                            if (token == null || token.trim().isEmpty()) {
+                                preferences.remove("token");
+                            } else {
+                                preferences.putString("token", token);
+                            }
+                            if (checkRemember.isChecked()) {
+                                preferences.putString("remembered_email", email);
+                            } else {
+                                preferences.remove("remembered_email");
+                            }
+                            preferences.apply();
 
                             Intent intent =
                                     new Intent(

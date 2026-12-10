@@ -2,4 +2,17 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="login_blue">#FF1E88E5</color>
+    <color name="login_blue_dark">#FF1565C0</color>
+    <color name="login_surface">#FFF7FAFF</color>
+    <color name="login_text">#FF16324F</color>
+    <color name="login_hint">#FF6B7C93</color>
+    <color name="login_page_background">#FFF0F3F8</color>
+    <color name="login_header">#FF10284B</color>
+    <color name="login_header_secondary">#FFD7E3F4</color>
+    <color name="login_teal">#FF078F78</color>
+    <color name="login_teal_bright">#FF38E2B8</color>
+    <color name="login_title">#FF10213D</color>
+    <color name="login_field_border">#FFD6DFEB</color>
+    <color name="login_divider">#FFE8EDF3</color>
 </resources>

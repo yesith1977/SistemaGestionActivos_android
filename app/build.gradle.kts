@@ -45,6 +45,8 @@ dependencies {
 
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     testImplementation(libs.junit)
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+    androidTestImplementation("androidx.test:rules:1.7.0")
 }
