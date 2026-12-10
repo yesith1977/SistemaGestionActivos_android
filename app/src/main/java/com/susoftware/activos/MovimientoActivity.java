@@ -110,6 +110,10 @@ public class MovimientoActivity extends AppCompatActivity {
         txtTipo.setOnClickListener(v -> txtTipo.showDropDown());
         txtTipo.setOnItemClickListener((parent, view, position, id) -> {
             selectedMovementType = (TipoMovimiento) parent.getItemAtPosition(position);
+            if (esMovimientoRepetido(ultimoActivoConsultado, selectedMovementType)) {
+                bloquearMovimientoRepetido(selectedMovementType);
+                return;
+            }
             tilTipo.setError(null);
             actualizarDisponibilidadCombos();
             actualizarVisibilidadDatosRecepcion();
@@ -351,6 +355,11 @@ public class MovimientoActivity extends AppCompatActivity {
                     bloquearActivoDadoDeBaja();
                     return;
                 }
+                if (showSaveNotice
+                        && esMovimientoRepetido(matchingAsset, selectedMovementType)) {
+                    bloquearMovimientoRepetido(selectedMovementType);
+                    return;
+                }
 
                 tilActivo.setHelperText(getString(
                         R.string.movement_rpm_valid,
@@ -494,6 +503,34 @@ public class MovimientoActivity extends AppCompatActivity {
                         ? getString(R.string.movement_date_unknown)
                         : movementDate
         ));
+    }
+
+    private boolean esMovimientoRepetido(Activo activo, TipoMovimiento tipoSeleccionado) {
+        if (activo == null || tipoSeleccionado == null
+                || tipoSeleccionado.getMovimiento() == null) {
+            return false;
+        }
+        String nombreTipo = tipoSeleccionado.getMovimiento().trim();
+        boolean esTipoControlado = getString(R.string.movement_type_received)
+                .equalsIgnoreCase(nombreTipo)
+                || getString(R.string.movement_type_delivery_sent)
+                        .equalsIgnoreCase(nombreTipo);
+        return esTipoControlado && TipoMovimiento.esMismoTipo(
+                activo.getUltimo_mov(),
+                tipoSeleccionado,
+                tiposMovimiento
+        );
+    }
+
+    private void bloquearMovimientoRepetido(TipoMovimiento tipo) {
+        String nombre = tipo == null ? "" : tipo.getMovimiento();
+        String error = getString(R.string.movement_already_has_type, nombre);
+        selectedMovementType = null;
+        txtTipo.setText("", false);
+        tilTipo.setError(error);
+        Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+        actualizarDisponibilidadCombos();
+        actualizarVisibilidadDatosRecepcion();
     }
 
     private boolean esActivoDadoDeBaja(Activo activo) {

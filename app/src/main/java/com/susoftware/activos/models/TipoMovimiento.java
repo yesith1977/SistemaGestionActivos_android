@@ -36,6 +36,22 @@ public class TipoMovimiento {
         return null;
     }
 
+    public static boolean esMismoTipo(
+            String movimientoActual,
+            TipoMovimiento movimientoSeleccionado,
+            List<TipoMovimiento> catalogo
+    ) {
+        if (movimientoSeleccionado == null || movimientoActual == null
+                || movimientoActual.trim().isEmpty()
+                || movimientoSeleccionado.getMovimiento() == null) {
+            return false;
+        }
+        String nombreActual = resolverNombre(movimientoActual, catalogo);
+        String nombreSeleccionado = movimientoSeleccionado.getMovimiento();
+        return nombreActual != null
+                && nombreActual.trim().equalsIgnoreCase(nombreSeleccionado.trim());
+    }
+
     @Override
     public String toString() {
         return movimiento == null ? "" : movimiento;

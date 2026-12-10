@@ -28,6 +28,7 @@
     <string name="movement_type_initial_inventory">INVENTARIO/INICIAL</string>
     <string name="movement_type_decommissioned">DE BAJA</string>
     <string name="movement_asset_decommissioned">Activo dado de baja. No se pueden registrar más movimientos.</string>
+    <string name="movement_already_has_type">Este activo ya tiene registrado el movimiento %1$s.</string>
     <string name="movement_type_delivery_sent">ENTREGADO/ENVIADO</string>
     <string name="movement_city_destination_hint">Ciudad de destino</string>
     <string name="movement_destination_hint">Oficina de destino</string>

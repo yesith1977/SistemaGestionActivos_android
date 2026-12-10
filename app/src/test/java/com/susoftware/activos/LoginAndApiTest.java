@@ -150,6 +150,21 @@ public class LoginAndApiTest {
     }
 
     @Test
+    public void detectsRepeatedMovementByIdOrName() {
+        List<TipoMovimiento> catalog = new Gson().fromJson(
+                "[{\"idmov\":4,\"movimiento\":\"RECIBIDO\"},"
+                        + "{\"idmov\":7,\"movimiento\":\"ENTREGADO/ENVIADO\"}]",
+                new com.google.gson.reflect.TypeToken<List<TipoMovimiento>>() { }.getType()
+        );
+
+        assertTrue(TipoMovimiento.esMismoTipo("4", catalog.get(0), catalog));
+        assertTrue(TipoMovimiento.esMismoTipo(
+                "ENTREGADO/ENVIADO", catalog.get(1), catalog
+        ));
+        assertTrue(!TipoMovimiento.esMismoTipo("4", catalog.get(1), catalog));
+    }
+
+    @Test
     public void movementIdResolvesToCatalogName() {
         List<TipoMovimiento> catalog = new Gson().fromJson(
                 "[{\"idmov\":11,\"movimiento\":\"INVENTARIO/INICIAL\"}]",
