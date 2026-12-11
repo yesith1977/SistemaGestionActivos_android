@@ -13,6 +13,7 @@
     <string name="login_button">Entrar al sistema  →</string>
     <string name="login_help">¿Problemas para acceder? Consulta con el administrador de tu organización.</string>
     <string name="login_empty_fields">Ingrese el correo y la contraseña</string>
+    <string name="login_server_error">El servidor rechazó el inicio de sesión (HTTP %1$d: %2$s).</string>
     <string name="login_forgot_help">Comunícate con el administrador de tu organización para restablecer tu contraseña.</string>
     <string name="assets_heading">Inventario de activos</string>
     <string name="assets_subheading">Los activos más recientes aparecen primero.</string>

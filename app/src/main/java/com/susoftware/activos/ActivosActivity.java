@@ -14,7 +14,7 @@ import com.susoftware.activos.adapters.ActivoAdapter;
 import com.susoftware.activos.api.ApiClient;
 import com.susoftware.activos.api.ApiService;
 import com.susoftware.activos.models.Activo;
-
+import android.content.SharedPreferences;
 import java.util.List;
 
 import retrofit2.Call;
@@ -26,6 +26,8 @@ public class ActivosActivity extends AppCompatActivity {
     private RecyclerView recyclerActivos;
     private EditText txtBuscar;
     private ActivoAdapter adapter;
+
+    private String token;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,6 +48,19 @@ public class ActivosActivity extends AppCompatActivity {
         recyclerActivos.setLayoutManager(
                 new LinearLayoutManager(this)
         );
+
+        // OBTENER TOKEN GUARDADO
+        SharedPreferences prefs =
+                getSharedPreferences("MOV", MODE_PRIVATE);
+
+        token = prefs.getString("token", "");
+
+        // PRUEBA TEMPORAL
+        Toast.makeText(
+                this,
+                "TOKEN: " + token,
+                Toast.LENGTH_LONG
+        ).show();
 
         cargarActivos();
 
@@ -89,7 +104,9 @@ public class ActivosActivity extends AppCompatActivity {
                 ApiClient.getClient()
                         .create(ApiService.class);
 
-        apiService.getActivos().enqueue(
+        apiService.getActivos(
+                "Bearer " + token
+        ).enqueue(
                 new Callback<List<Activo>>() {
 
                     @Override
@@ -140,7 +157,8 @@ public class ActivosActivity extends AppCompatActivity {
                 ApiClient.getClient()
                         .create(ApiService.class);
 
-        apiService.buscarActivos(texto).enqueue(
+        apiService.buscarActivos(        "Bearer " + token,
+                texto).enqueue(
                 new Callback<List<Activo>>() {
 
                     @Override

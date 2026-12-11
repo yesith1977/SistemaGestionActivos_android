@@ -1,6 +1,7 @@
 package com.susoftware.activos;
 
 import android.app.DatePickerDialog;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -179,7 +180,13 @@ public class MovimientoActivity extends AppCompatActivity {
 
     private void cargarTiposMovimiento() {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
-        apiService.getMovimientos().enqueue(new Callback<List<TipoMovimiento>>() {
+        SharedPreferences prefs = getSharedPreferences("MOV", MODE_PRIVATE);
+
+        String token = prefs.getString("token", "");
+
+        apiService.getMovimientos(
+                "Bearer " + token
+        ).enqueue(new Callback<List<TipoMovimiento>>() {
             @Override
             public void onResponse(
                     Call<List<TipoMovimiento>> call,
@@ -318,8 +325,18 @@ public class MovimientoActivity extends AppCompatActivity {
         }
         btnGuardar.setEnabled(false);
 
-        ApiService apiService = ApiClient.getClient().create(ApiService.class);
-        apiService.buscarActivos(rpm).enqueue(new Callback<List<Activo>>() {
+        SharedPreferences prefs =
+                getSharedPreferences("MOV", MODE_PRIVATE);
+
+        String token = prefs.getString("token", "");
+
+        ApiService apiService =
+                ApiClient.getClient().create(ApiService.class);
+
+        apiService.buscarActivos(
+                "Bearer " + token,
+                rpm
+        ).enqueue(new Callback<List<Activo>>() {
             @Override
             public void onResponse(
                     Call<List<Activo>> call,
@@ -562,7 +579,15 @@ public class MovimientoActivity extends AppCompatActivity {
 
     private void cargarUbicacionActual(int assetId, String rpm, int requestVersion) {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
-        apiService.getActivo(assetId).enqueue(new Callback<Activo>() {
+        SharedPreferences prefs =
+                getSharedPreferences("MOV", MODE_PRIVATE);
+
+        String token = prefs.getString("token", "");
+
+        apiService.getActivo(
+                "Bearer " + token,
+                assetId
+        ).enqueue(new Callback<Activo>() {
             @Override
             public void onResponse(Call<Activo> call, Response<Activo> response) {
                 if (!esBusquedaRpmActual(rpm, requestVersion)) {
@@ -599,7 +624,14 @@ public class MovimientoActivity extends AppCompatActivity {
             int requestVersion
     ) {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
-        apiService.getCiudades().enqueue(new Callback<List<Ciudad>>() {
+        SharedPreferences prefs =
+                getSharedPreferences("MOV", MODE_PRIVATE);
+
+        String token = prefs.getString("token", "");
+
+        apiService.getCiudades(
+                "Bearer " + token
+        ).enqueue(new Callback<List<Ciudad>>() {
             @Override
             public void onResponse(
                     Call<List<Ciudad>> call,
@@ -645,7 +677,14 @@ public class MovimientoActivity extends AppCompatActivity {
 
     private void cargarCiudades() {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
-        apiService.getCiudades().enqueue(new Callback<List<Ciudad>>() {
+        SharedPreferences prefs =
+                getSharedPreferences("MOV", MODE_PRIVATE);
+
+        String token = prefs.getString("token", "");
+
+        apiService.getCiudades(
+                "Bearer " + token
+        ).enqueue(new Callback<List<Ciudad>>() {
             @Override
             public void onResponse(
                     Call<List<Ciudad>> call,
@@ -690,7 +729,15 @@ public class MovimientoActivity extends AppCompatActivity {
         tilDestino.setError(null);
 
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
-        apiService.getOficinas(cityId).enqueue(new Callback<List<Oficina>>() {
+        SharedPreferences prefs =
+                getSharedPreferences("MOV", MODE_PRIVATE);
+
+        String token = prefs.getString("token", "");
+
+        apiService.getOficinas(
+                "Bearer " + token,
+                cityId
+        ).enqueue(new Callback<List<Oficina>>() {
             @Override
             public void onResponse(
                     Call<List<Oficina>> call,

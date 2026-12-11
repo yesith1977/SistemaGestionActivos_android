@@ -40,7 +40,8 @@ public class LoginAndApiTest {
     @Test
     public void loginResponseIsParsed() {
         String json = "{\"success\":true,\"id\":7,"
-                + "\"nombre\":\"Administrador\",\"email\":\"admin@example.com\"}";
+                + "\"nombre\":\"Administrador\",\"email\":\"admin@example.com\","
+                + "\"message\":\"Bienvenido\"}";
 
         LoginResponse response = new Gson().fromJson(json, LoginResponse.class);
 
@@ -48,6 +49,18 @@ public class LoginAndApiTest {
         assertEquals(7, response.getId());
         assertEquals("Administrador", response.getNombre());
         assertEquals("admin@example.com", response.getEmail());
+        assertEquals("Bienvenido", response.getMessage());
+    }
+
+    @Test
+    public void loginResponseParsesFailureMessage() {
+        LoginResponse response = new Gson().fromJson(
+                "{\"success\":false,\"message\":\"Usuario no encontrado\"}",
+                LoginResponse.class
+        );
+
+        assertTrue(!response.isSuccess());
+        assertEquals("Usuario no encontrado", response.getMessage());
     }
 
     @Test

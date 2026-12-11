@@ -7,6 +7,7 @@ public class LoginResponse {
     private String nombre;
     private String email;
     private String token;
+    private String message;
 
     public boolean isSuccess() {
         return success;
@@ -26,5 +27,9 @@ public class LoginResponse {
 
     public String getToken() {
         return token;
+    }
+
+    public String getMessage() {
+        return message;
     }
 }

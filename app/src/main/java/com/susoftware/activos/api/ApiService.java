@@ -25,26 +25,35 @@ public interface ApiService {
     );
 
     @GET("activos")
-    Call<List<Activo>> getActivos();
+    Call<List<Activo>> getActivos(
+            @Header("Authorization") String authorization
+    );
 
     @GET("activo/{id}")
     Call<Activo> getActivo(
+            @Header("Authorization") String authorization,
             @Path("id") int id
     );
 
     @GET("buscar-activos/{texto}")
     Call<List<Activo>> buscarActivos(
+            @Header("Authorization") String authorization,
             @Path("texto") String texto
     );
 
     @GET("movimientos")
-    Call<List<TipoMovimiento>> getMovimientos();
+    Call<List<TipoMovimiento>> getMovimientos(
+            @Header("Authorization") String authorization
+    );
 
     @GET("ciudades")
-    Call<List<Ciudad>> getCiudades();
+    Call<List<Ciudad>> getCiudades(
+            @Header("Authorization") String authorization
+    );
 
     @GET("oficinas/{idciu}")
     Call<List<Oficina>> getOficinas(
+            @Header("Authorization") String authorization,
             @Path("idciu") int idciu
     );
 

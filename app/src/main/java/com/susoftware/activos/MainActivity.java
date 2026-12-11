@@ -13,7 +13,10 @@ import com.susoftware.activos.api.ApiClient;
 import com.susoftware.activos.api.ApiService;
 import com.susoftware.activos.models.LoginRequest;
 import com.susoftware.activos.models.LoginResponse;
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 
+import java.io.IOException;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -125,10 +128,10 @@ public class MainActivity extends AppCompatActivity {
                             finish();
 
                         } else {
-
+                            String errorMessage = obtenerMensajeErrorLogin(response);
                             Toast.makeText(
                                     MainActivity.this,
-                                    "Credenciales incorrectas",
+                                    errorMessage,
                                     Toast.LENGTH_LONG
                             ).show();
                         }
@@ -146,6 +149,40 @@ public class MainActivity extends AppCompatActivity {
                         ).show();
                     }
                 }
+        );
+    }
+
+    private String obtenerMensajeErrorLogin(Response<LoginResponse> response) {
+        LoginResponse body = response.body();
+        if (body != null && body.getMessage() != null
+                && !body.getMessage().trim().isEmpty()) {
+            return body.getMessage();
+        }
+
+        if (response.errorBody() != null) {
+            try {
+                String rawBody = response.errorBody().string();
+                LoginResponse errorResponse = new Gson().fromJson(
+                        rawBody,
+                        LoginResponse.class
+                );
+                if (errorResponse != null && errorResponse.getMessage() != null
+                        && !errorResponse.getMessage().trim().isEmpty()) {
+                    return errorResponse.getMessage();
+                }
+            } catch (IOException | JsonParseException e) {
+                return getString(
+                        R.string.login_server_error,
+                        response.code(),
+                        response.message()
+                );
+            }
+        }
+
+        return getString(
+                R.string.login_server_error,
+                response.code(),
+                response.message()
         );
     }
 }
