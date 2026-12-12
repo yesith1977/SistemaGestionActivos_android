@@ -3,6 +3,7 @@ package com.susoftware.activos.api;
 import com.susoftware.activos.models.Activo;
 import com.susoftware.activos.models.Ciudad;
 import com.susoftware.activos.models.Oficina;
+import com.susoftware.activos.models.RegistroHistorial;
 import com.susoftware.activos.models.LoginRequest;
 import com.susoftware.activos.models.LoginResponse;
 import com.susoftware.activos.models.MovimientoRequest;
@@ -31,6 +32,12 @@ public interface ApiService {
 
     @GET("activo/{id}")
     Call<Activo> getActivo(
+            @Header("Authorization") String authorization,
+            @Path("id") int id
+    );
+
+    @GET("activo/{id}/historial")
+    Call<List<RegistroHistorial>> getHistorial(
             @Header("Authorization") String authorization,
             @Path("id") int id
     );

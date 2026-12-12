@@ -49,18 +49,10 @@ public class ActivosActivity extends AppCompatActivity {
                 new LinearLayoutManager(this)
         );
 
-        // OBTENER TOKEN GUARDADO
         SharedPreferences prefs =
                 getSharedPreferences("MOV", MODE_PRIVATE);
 
         token = prefs.getString("token", "");
-
-        // PRUEBA TEMPORAL
-        Toast.makeText(
-                this,
-                "TOKEN: " + token,
-                Toast.LENGTH_LONG
-        ).show();
 
         cargarActivos();
 

@@ -1,12 +1,33 @@
+<!--
+  Application theme definitions for light mode (values/themes.xml).
+  Referenced as the default app theme via @style/Theme.SistemaGestionActivos
+  in AndroidManifest.xml. Dark mode overrides reside in values-night/themes.xml.
+-->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!--
+      Base application theme extending Material 3 Light.
+      Defines primary brand colors and light status bar styling for the app.
+    -->
     <style name="Base.Theme.SistemaGestionActivos"
         parent="Theme.Material3.Light">
+        <!-- Primary brand accent color applied to key interactive components. -->
         <item name="colorPrimary">@color/login_blue</item>
+        <!-- Tonal container color used for elevated or highlighted surfaces. -->
         <item name="colorPrimaryContainer">@color/login_surface</item>
+        <!-- Requests dark status bar icons so they remain legible on a light bar. -->
         <item name="android:windowLightStatusBar">true</item>
+        <!--
+          Sets the status bar background to match the light surface.
+          Note: with targetSdk 35+, edge-to-edge is enforced on Android 15+ and this
+          attribute is ignored there; it only takes effect on older devices.
+        -->
         <item name="android:statusBarColor">@color/login_surface</item>
     </style>
 
+    <!--
+      Public application theme applied to <application> in AndroidManifest.xml.
+      Inherits all defaults from Base.Theme.SistemaGestionActivos so version- or
+      configuration-specific overrides can be isolated in the base style.
+    -->
     <style name="Theme.SistemaGestionActivos" parent="Base.Theme.SistemaGestionActivos" />
 </resources>

@@ -64,6 +64,7 @@ public class ActivoAdapter
                     DetalleActivoActivity.class
             );
 
+            intent.putExtra("idact", activo.getIdact());
             intent.putExtra(
                     "marca",
                     activo.getMarca()
@@ -81,7 +82,9 @@ public class ActivoAdapter
 
             intent.putExtra(
                     "responsable",
-                    activo.getResponsable()
+                    activo.getResponsableNombre() == null
+                            ? activo.getResponsable()
+                            : activo.getResponsableNombre()
             );
 
             intent.putExtra(

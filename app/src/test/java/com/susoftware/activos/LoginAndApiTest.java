@@ -95,7 +95,7 @@ public class LoginAndApiTest {
     }
 
     @Test
-    public void apiActivosReturnsAssetList() throws IOException {
+    public void apiActivosReturnsAssetList() throws IOException, InterruptedException {
         try (MockWebServer server = new MockWebServer()) {
             server.enqueue(new MockResponse()
                     .setResponseCode(200)
@@ -113,8 +113,10 @@ public class LoginAndApiTest {
                     retrofit.create(com.susoftware.activos.api.ApiService.class);
 
             retrofit2.Response<List<Activo>> result =
-                    api.getActivos().execute();
+                    api.getActivos("Bearer test-token").execute();
+            RecordedRequest recordedRequest = server.takeRequest();
 
+            assertEquals("Bearer test-token", recordedRequest.getHeader("Authorization"));
             assertTrue(result.isSuccessful());
             assertTrue(result.body() != null);
             assertEquals(1, result.body().size());
@@ -146,7 +148,8 @@ public class LoginAndApiTest {
                 "{\"idact\":1778,\"rpm\":\"24948\",\"marca\":\"HONEYWELL\","
                         + "\"ultimo_mov\":\"Traslado\","
                         + "\"fecha_ultimo_mov\":\"2026-12-01\","
-                        + "\"ciudad_actual\":1,\"oficina_actual\":8}",
+                        + "\"ciudad_actual\":1,\"oficina_actual\":8,"
+                        + "\"responsable_nombre\":\"Nombre Prueba\"}",
                 Activo.class
         );
         TipoMovimiento movimiento = gson.fromJson(
@@ -158,6 +161,7 @@ public class LoginAndApiTest {
         assertEquals("2026-12-01", activo.getFecha_ultimo_mov());
         assertEquals(Integer.valueOf(1), activo.getCiudad_actual());
         assertEquals(Integer.valueOf(8), activo.getOficina_actual());
+        assertEquals("Nombre Prueba", activo.getResponsableNombre());
         assertEquals(2, movimiento.getIdmov());
         assertEquals("Traslado", movimiento.toString());
     }
@@ -219,14 +223,20 @@ public class LoginAndApiTest {
             com.susoftware.activos.api.ApiService api =
                     retrofit.create(com.susoftware.activos.api.ApiService.class);
 
-            retrofit2.Response<List<Ciudad>> cities = api.getCiudades().execute();
-            retrofit2.Response<List<Oficina>> offices = api.getOficinas(1).execute();
+            retrofit2.Response<List<Ciudad>> cities =
+                    api.getCiudades("Bearer test-token").execute();
+            RecordedRequest cityRequest = server.takeRequest();
+            retrofit2.Response<List<Oficina>> offices =
+                    api.getOficinas("Bearer test-token", 1).execute();
+            RecordedRequest officeRequest = server.takeRequest();
 
             assertTrue(cities.isSuccessful());
-            assertEquals("/api/ciudades", server.takeRequest().getPath());
+            assertEquals("Bearer test-token", cityRequest.getHeader("Authorization"));
+            assertEquals("/api/ciudades", cityRequest.getPath());
             assertEquals("Bogota", cities.body().get(0).getNombrec());
             assertTrue(offices.isSuccessful());
-            assertEquals("/api/oficinas/1", server.takeRequest().getPath());
+            assertEquals("Bearer test-token", officeRequest.getHeader("Authorization"));
+            assertEquals("/api/oficinas/1", officeRequest.getPath());
             assertEquals("Sede Central", offices.body().get(0).getOficina());
             assertEquals("Sede Central", offices.body().get(0).toString());
         }
@@ -249,10 +259,12 @@ public class LoginAndApiTest {
                     retrofit.create(com.susoftware.activos.api.ApiService.class);
 
             retrofit2.Response<List<TipoMovimiento>> result =
-                    api.getMovimientos().execute();
+                    api.getMovimientos("Bearer test-token").execute();
+            RecordedRequest recordedRequest = server.takeRequest();
 
             assertTrue(result.isSuccessful());
-            assertEquals("/api/movimientos", server.takeRequest().getPath());
+            assertEquals("Bearer test-token", recordedRequest.getHeader("Authorization"));
+            assertEquals("/api/movimientos", recordedRequest.getPath());
             assertEquals("Traslado", result.body().get(0).getMovimiento());
         }
     }

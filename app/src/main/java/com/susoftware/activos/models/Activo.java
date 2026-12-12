@@ -10,6 +10,7 @@ public class Activo {
     private String marca;
     private String serial_sn;
     private String responsable;
+    private String responsable_nombre;
     private String ultimo_mov;
     private String fecha_ultimo_mov;
     private Integer ciudad_actual;
@@ -34,6 +35,10 @@ public class Activo {
 
     public String getResponsable() {
         return responsable;
+    }
+
+    public String getResponsableNombre() {
+        return responsable_nombre;
     }
 
     public String getUltimo_mov() {
