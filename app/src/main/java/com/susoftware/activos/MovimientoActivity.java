@@ -12,8 +12,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.view.View;
-
-import androidx.appcompat.app.AppCompatActivity;
+import android.content.Intent;
 
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputLayout;
@@ -40,7 +39,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class MovimientoActivity extends AppCompatActivity {
+public class MovimientoActivity extends SesionActivity {
 
     private TextInputLayout tilActivo;
     private TextInputLayout tilTipo;
@@ -192,6 +191,11 @@ public class MovimientoActivity extends AppCompatActivity {
                     Call<List<TipoMovimiento>> call,
                     Response<List<TipoMovimiento>> response
             ) {
+                // Comprobar si el token ha caducado o es inválido
+                if (manejarSesionCaducada(response.code(), token)) {
+                    return;
+                }
+
                 if (!response.isSuccessful() || response.body() == null
                         || response.body().isEmpty()) {
                     tilTipo.setError(getString(R.string.movement_types_load_error));
@@ -342,6 +346,10 @@ public class MovimientoActivity extends AppCompatActivity {
                     Call<List<Activo>> call,
                     Response<List<Activo>> response
             ) {
+                if (manejarSesionCaducada(response.code(), token)) {
+                    return;
+                }
+
                 if (requestVersion != rpmRequestVersion
                         || !rpm.equals(txtActivo.getText().toString().trim())) {
                     return;
@@ -450,6 +458,10 @@ public class MovimientoActivity extends AppCompatActivity {
                             Call<MovimientoResponse> call,
                             Response<MovimientoResponse> response
                     ) {
+                        if (manejarSesionCaducada(response.code(), token)) {
+                            return;
+                        }
+
                         btnGuardar.setEnabled(!formularioGuardado);
                         MovimientoResponse result = response.body();
                         if (response.isSuccessful() && result != null
@@ -590,6 +602,10 @@ public class MovimientoActivity extends AppCompatActivity {
         ).enqueue(new Callback<Activo>() {
             @Override
             public void onResponse(Call<Activo> call, Response<Activo> response) {
+                if (manejarSesionCaducada(response.code(), token)) {
+                    return;
+                }
+
                 if (!esBusquedaRpmActual(rpm, requestVersion)) {
                     return;
                 }
@@ -636,7 +652,13 @@ public class MovimientoActivity extends AppCompatActivity {
             public void onResponse(
                     Call<List<Ciudad>> call,
                     Response<List<Ciudad>> response
+
             ) {
+                // Comprobar si la sesión caducó
+                if (manejarSesionCaducada(response.code(), token)) {
+                    return;
+                }
+
                 if (!esBusquedaRpmActual(rpm, requestVersion) || userChangedDestination) {
                     return;
                 }
@@ -690,6 +712,11 @@ public class MovimientoActivity extends AppCompatActivity {
                     Call<List<Ciudad>> call,
                     Response<List<Ciudad>> response
             ) {
+                // Comprobar si la sesión caducó
+                if (manejarSesionCaducada(response.code(), token)) {
+                    return;
+                }
+
                 if (!response.isSuccessful() || response.body() == null
                         || response.body().isEmpty()) {
                     tilCiudadDestino.setError(getString(R.string.movement_cities_load_error));
@@ -743,6 +770,11 @@ public class MovimientoActivity extends AppCompatActivity {
                     Call<List<Oficina>> call,
                     Response<List<Oficina>> response
             ) {
+                // Comprobar si la sesión caducó
+                if (manejarSesionCaducada(response.code(), token)) {
+                    return;
+                }
+
                 if (officeVersion != officeRequestVersion
                         || selectedDestinationCity == null
                         || selectedDestinationCity.getIdciu() != cityId
@@ -890,6 +922,63 @@ public class MovimientoActivity extends AppCompatActivity {
             layout.setError(getString(R.string.movement_required_field));
             return false;
         }
+        return true;
+    }
+    // Evita redirigir varias veces al inicio de sesión
+    private boolean sesionCaducadaRedirigida = false;
+
+    // Controla las respuestas HTTP 401
+    private boolean manejarSesionCaducada(
+            int codigoHttp,
+            String tokenSolicitud
+    ) {
+
+        if (codigoHttp != 401) {
+            return false;
+        }
+
+        SharedPreferences preferencias =
+                getSharedPreferences("MOV", MODE_PRIVATE);
+
+        String tokenActual = preferencias.getString("token", "");
+
+        // Evitar que una respuesta antigua cierre una sesión nueva
+        if (tokenActual == null
+                || tokenSolicitud == null
+                || !tokenActual.equals(tokenSolicitud)) {
+            return true;
+        }
+
+        if (sesionCaducadaRedirigida) {
+            return true;
+        }
+
+        sesionCaducadaRedirigida = true;
+
+        rpmSearchHandler.removeCallbacks(automaticRpmSearch);
+        rpmRequestVersion++;
+
+        SessionManager.cerrarSesion(this);
+
+        Toast.makeText(
+                this,
+                "Tu sesión ha caducado. Inicia sesión nuevamente.",
+                Toast.LENGTH_LONG
+        ).show();
+
+        Intent intent = new Intent(
+                this,
+                MainActivity.class
+        );
+
+        intent.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+
+        startActivity(intent);
+        finish();
+
         return true;
     }
 

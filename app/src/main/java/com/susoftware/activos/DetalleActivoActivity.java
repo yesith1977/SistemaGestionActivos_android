@@ -6,8 +6,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
-
-import androidx.appcompat.app.AppCompatActivity;
+import android.content.Intent;
+import android.widget.Toast;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -23,7 +23,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class DetalleActivoActivity extends AppCompatActivity {
+public class DetalleActivoActivity extends SesionActivity {
 
     private TextView txtMarca;
     private TextView txtRpm;
@@ -69,25 +69,71 @@ public class DetalleActivoActivity extends AppCompatActivity {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
         apiService.getHistorial("Bearer " + token.trim(), activoId)
                 .enqueue(new Callback<List<RegistroHistorial>>() {
+
                     @Override
                     public void onResponse(
                             Call<List<RegistroHistorial>> call,
                             Response<List<RegistroHistorial>> response
                     ) {
-                        if (!response.isSuccessful() || response.body() == null) {
-                            mostrarEstadoHistorial(
-                                    getString(R.string.asset_history_load_error));
+
+                        // Token caducado, inválido o revocado
+                        if (response.code() == 401) {
+
+                            SessionManager.cerrarSesion(
+                                    DetalleActivoActivity.this
+                            );
+
+                            Toast.makeText(
+                                    DetalleActivoActivity.this,
+                                    "Tu sesión ha caducado. Inicia sesión nuevamente.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+
+                            Intent intent = new Intent(
+                                    DetalleActivoActivity.this,
+                                    MainActivity.class
+                            );
+
+                            intent.addFlags(
+                                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            );
+
+                            startActivity(intent);
+                            finish();
                             return;
                         }
+
+                        // Mantener el control de errores existente
+                        if (!response.isSuccessful()
+                                || response.body() == null) {
+
+                            mostrarEstadoHistorial(
+                                    getString(R.string.asset_history_load_error)
+                            );
+                            return;
+                        }
+
+                        // Obtener el historial
                         List<RegistroHistorial> registros = response.body();
+
+                        // Historial vacío
                         if (registros.isEmpty()) {
+
                             mostrarEstadoHistorial(
-                                    getString(R.string.asset_history_empty));
+                                    getString(R.string.asset_history_empty)
+                            );
                             return;
                         }
+
+                        // Mostrar el historial normalmente
                         txtHistorialEstado.setVisibility(View.GONE);
+
                         recyclerHistorial.setVisibility(View.VISIBLE);
-                        recyclerHistorial.setAdapter(new HistorialAdapter(registros));
+
+                        recyclerHistorial.setAdapter(
+                                new HistorialAdapter(registros)
+                        );
                     }
 
                     @Override
@@ -95,8 +141,10 @@ public class DetalleActivoActivity extends AppCompatActivity {
                             Call<List<RegistroHistorial>> call,
                             Throwable error
                     ) {
+
                         mostrarEstadoHistorial(
-                                getString(R.string.asset_history_load_error));
+                                getString(R.string.asset_history_load_error)
+                        );
                     }
                 });
     }
@@ -140,12 +188,45 @@ public class DetalleActivoActivity extends AppCompatActivity {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
         apiService.getActivo("Bearer " + token.trim(), activoId)
                 .enqueue(new Callback<Activo>() {
+
                     @Override
                     public void onResponse(
                             Call<Activo> call,
                             Response<Activo> response
                     ) {
-                        if (!response.isSuccessful() || response.body() == null) {
+
+                        // Token caducado, inválido o revocado
+                        if (response.code() == 401) {
+
+                            SessionManager.cerrarSesion(
+                                    DetalleActivoActivity.this
+                            );
+
+                            Toast.makeText(
+                                    DetalleActivoActivity.this,
+                                    "Tu sesión ha caducado. Inicia sesión nuevamente.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+
+                            Intent intent = new Intent(
+                                    DetalleActivoActivity.this,
+                                    MainActivity.class
+                            );
+
+                            intent.addFlags(
+                                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            );
+
+                            startActivity(intent);
+                            finish();
+                            return;
+                        }
+
+                        // Mantener el comportamiento original
+                        if (!response.isSuccessful()
+                                || response.body() == null) {
+
                             Toast.makeText(
                                     DetalleActivoActivity.this,
                                     R.string.asset_detail_load_error,
@@ -153,11 +234,17 @@ public class DetalleActivoActivity extends AppCompatActivity {
                             ).show();
                             return;
                         }
+
+                        // Mostrar los datos del activo
                         mostrarActivo(response.body());
                     }
 
                     @Override
-                    public void onFailure(Call<Activo> call, Throwable error) {
+                    public void onFailure(
+                            Call<Activo> call,
+                            Throwable error
+                    ) {
+
                         Toast.makeText(
                                 DetalleActivoActivity.this,
                                 R.string.asset_detail_load_error,

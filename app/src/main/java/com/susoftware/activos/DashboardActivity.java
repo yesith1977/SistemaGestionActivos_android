@@ -4,9 +4,14 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
-import androidx.appcompat.app.AppCompatActivity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.widget.Toast;
 
-public class DashboardActivity extends AppCompatActivity {
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class DashboardActivity extends SesionActivity {
 
     Button btnActivos;
     Button btnMovimiento;
@@ -57,19 +62,90 @@ public class DashboardActivity extends AppCompatActivity {
 
         btnCerrarSesion.setOnClickListener(v -> {
 
-            getSharedPreferences(
+            btnCerrarSesion.setEnabled(false);
+
+            SharedPreferences prefs = getSharedPreferences(
                     "MOV",
                     MODE_PRIVATE
-            ).edit().clear().apply();
+            );
 
-            Intent intent =
-                    new Intent(
+            String token = prefs.getString("token", "");
+
+            new Thread(() -> {
+
+                boolean revocado = false;
+                HttpURLConnection conexion = null;
+
+                try {
+
+                    if (token != null && !token.isEmpty()) {
+
+                        URL url = new URL(
+                                "https://activos.susoftware.net/api/logout"
+                        );
+
+                        conexion = (HttpURLConnection) url.openConnection();
+
+                        conexion.setRequestMethod("POST");
+                        conexion.setRequestProperty(
+                                "Authorization",
+                                "Bearer " + token
+                        );
+                        conexion.setRequestProperty(
+                                "Accept",
+                                "application/json"
+                        );
+
+                        conexion.setConnectTimeout(10000);
+                        conexion.setReadTimeout(10000);
+
+                        int respuesta = conexion.getResponseCode();
+
+                        revocado = (respuesta == 200);
+                    }
+
+                } catch (Exception e) {
+                    // No registrar el token ni otras credenciales.
+                } finally {
+
+                    if (conexion != null) {
+                        conexion.disconnect();
+                    }
+                }
+
+                boolean resultado = revocado;
+
+                runOnUiThread(() -> {
+
+                    SessionManager.cerrarSesion(
+                            DashboardActivity.this
+                    );
+
+                    if (!resultado) {
+                        Toast.makeText(
+                                DashboardActivity.this,
+                                "Sesión cerrada en el dispositivo. No se pudo confirmar el cierre en el servidor.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+
+                    Intent intent = new Intent(
                             DashboardActivity.this,
                             MainActivity.class
                     );
 
-            startActivity(intent);
-            finish();
+                    intent.addFlags(
+                            Intent.FLAG_ACTIVITY_NEW_TASK |
+                                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    );
+
+                    startActivity(intent);
+                    finish();
+
+                });
+
+            }).start();
+
         });
     }
 

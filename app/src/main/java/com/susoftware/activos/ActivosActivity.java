@@ -6,10 +6,9 @@ import android.text.TextWatcher;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
+import android.content.Intent;
 import com.susoftware.activos.adapters.ActivoAdapter;
 import com.susoftware.activos.api.ApiClient;
 import com.susoftware.activos.api.ApiService;
@@ -21,7 +20,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class ActivosActivity extends AppCompatActivity {
+public class ActivosActivity extends SesionActivity {
 
     private RecyclerView recyclerActivos;
     private EditText txtBuscar;
@@ -106,23 +105,47 @@ public class ActivosActivity extends AppCompatActivity {
                             Call<List<Activo>> call,
                             Response<List<Activo>> response) {
 
+                        // Token inválido, vencido o revocado
+                        if (response.code() == 401) {
+
+                            SessionManager.cerrarSesion(ActivosActivity.this);
+
+                            Toast.makeText(
+                                    ActivosActivity.this,
+                                    "Tu sesión ha caducado. Inicia sesión nuevamente.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+
+                            Intent intent = new Intent(
+                                    ActivosActivity.this,
+                                    MainActivity.class
+                            );
+
+                            intent.addFlags(
+                                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            );
+
+                            startActivity(intent);
+                            finish();
+                            return;
+                        }
+
+                        // Respuesta correcta
                         if (response.isSuccessful()
                                 && response.body() != null) {
 
-                            adapter =
-                                    new ActivoAdapter(
-                                            response.body()
-                                    );
-
-                            recyclerActivos.setAdapter(
-                                    adapter
+                            adapter = new ActivoAdapter(
+                                    response.body()
                             );
+
+                            recyclerActivos.setAdapter(adapter);
 
                         } else {
 
                             Toast.makeText(
                                     ActivosActivity.this,
-                                    "No se encontraron activos",
+                                    "No se pudo consultar la lista de activos",
                                     Toast.LENGTH_LONG
                             ).show();
                         }
@@ -135,8 +158,7 @@ public class ActivosActivity extends AppCompatActivity {
 
                         Toast.makeText(
                                 ActivosActivity.this,
-                                "Error: " +
-                                        t.getMessage(),
+                                "No se pudo conectar con el servidor",
                                 Toast.LENGTH_LONG
                         ).show();
                     }
@@ -153,18 +175,45 @@ public class ActivosActivity extends AppCompatActivity {
                 texto).enqueue(
                 new Callback<List<Activo>>() {
 
+
                     @Override
                     public void onResponse(
                             Call<List<Activo>> call,
                             Response<List<Activo>> response) {
 
+                        // Token caducado, inválido o revocado
+                        if (response.code() == 401) {
+
+                            SessionManager.cerrarSesion(ActivosActivity.this);
+
+                            Toast.makeText(
+                                    ActivosActivity.this,
+                                    "Tu sesión ha caducado. Inicia sesión nuevamente.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+
+                            Intent intent = new Intent(
+                                    ActivosActivity.this,
+                                    MainActivity.class
+                            );
+
+                            intent.addFlags(
+                                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            );
+
+                            startActivity(intent);
+                            finish();
+                            return;
+                        }
+
+                        // Mantener el comportamiento original
                         if (response.isSuccessful()
                                 && response.body() != null) {
 
-                            adapter =
-                                    new ActivoAdapter(
-                                            response.body()
-                                    );
+                            adapter = new ActivoAdapter(
+                                    response.body()
+                            );
 
                             recyclerActivos.setAdapter(adapter);
                         }
@@ -174,6 +223,9 @@ public class ActivosActivity extends AppCompatActivity {
                     public void onFailure(
                             Call<List<Activo>> call,
                             Throwable t) {
+
+                        // Mantener el comportamiento original:
+                        // no mostrar mensajes adicionales.
                     }
                 });
     }

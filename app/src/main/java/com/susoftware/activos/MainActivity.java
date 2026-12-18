@@ -117,6 +117,7 @@ public class MainActivity extends AppCompatActivity {
                                 preferences.remove("remembered_email");
                             }
                             preferences.apply();
+                            SessionManager.registrarActividad(MainActivity.this);
 
                             Intent intent =
                                     new Intent(

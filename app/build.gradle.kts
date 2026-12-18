@@ -4,6 +4,9 @@ plugins {
 
 android {
     namespace = "com.susoftware.activos"
+    buildFeatures {
+        buildConfig = true
+    }
     compileSdk {
         version = release(37)
     }
